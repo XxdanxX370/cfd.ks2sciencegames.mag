@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251d">
+  <title>BlockHub — Your fun portal</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111a15;
+      --panel: #1b2a20;
+      --panel-light: #24382a;
+      --green: #84d66f;
+      --text: #f0f5eb;
+      --muted: #b6c4b4;
+      --line: #39513d;
+      --shadow: #0a100c;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: linear-gradient(135deg, #111a15, #14261b);
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: auto; }
+    header {
+      padding: 46px 0 28px;
+      border-bottom: 4px solid #263d2b;
+      background: linear-gradient(180deg, rgb(10 16 12 / 45%), transparent);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .brand-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border: 4px solid #a4e487;
+      background: linear-gradient(135deg, #69bd58 0 50%, #458a48 50%);
+      box-shadow: 5px 5px 0 var(--shadow);
+      font-size: 26px;
+    }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -2px; line-height: 1; }
+    .tagline { margin: 12px 0 24px; color: var(--muted); }
+    .search-row { display: flex; max-width: 760px; gap: 10px; }
+    input[type="search"] {
+      min-width: 0;
+      flex: 1;
+      padding: 15px 16px;
+      border: 3px solid var(--line);
+      border-radius: 4px;
+      outline: none;
+      color: var(--text);
+      background: #101812;
+      font: inherit;
+    }
+    input[type="search"]:focus { border-color: var(--green); }
+    button {
+      border: 0;
+      border-radius: 4px;
+      padding: 13px 17px;
+      color: #102014;
+      background: var(--green);
+      box-shadow: 0 4px 0 #457c40;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(2px); box-shadow: 0 2px 0 #457c40; }
+    .web-search {
+      color: var(--text);
+      background: #324638;
+      box-shadow: 0 4px 0 #1b2b20;
+    }
+    main { padding: 28px 0 56px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 22px; }
+    .tab {
+      padding: 10px 15px;
+      border: 2px solid var(--line);
+      border-radius: 4px;
+      color: var(--text);
+      background: var(--panel);
+      box-shadow: 0 3px 0 var(--shadow);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+    .tab[aria-pressed="true"] {
+      border-color: var(--green);
+      color: #132015;
+      background: var(--green);
+      box-shadow: 0 3px 0 #457c40;
+    }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 16px; }
+    h2 { margin: 0; font-size: 1.4rem; }
+    #result-count { color: var(--muted); font-size: .95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 15px; }
+    .card {
+      display: flex;
+      min-height: 154px;
+      flex-direction: column;
+      padding: 17px;
+      border: 2px solid var(--line);
+      border-radius: 5px;
+      background: linear-gradient(145deg, var(--panel-light), var(--panel));
+      box-shadow: 4px 5px 0 var(--shadow);
+      text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--green); outline: none; }
+    .card-top { display: flex; align-items: center; gap: 12px; }
+    .emoji {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border: 2px solid #557459;
+      border-radius: 4px;
+      background: #18271c;
+      font-size: 23px;
+    }
+    .card h3 { margin: 0; font-size: 1.05rem; }
+    .category { margin-top: 3px; color: var(--green); font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .card p { margin: 13px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .empty { grid-column: 1 / -1; padding: 30px; border: 2px dashed var(--line); color: var(--muted); text-align: center; }
+    footer { padding: 20px 0 30px; border-top: 2px solid #263d2b; color: var(--muted); font-size: .85rem; }
+    footer p { margin: 5px 0; }
+    @media (max-width: 600px) {
+      header { padding-top: 32px; }
+      .search-row { flex-wrap: wrap; }
+      .search-row input { flex-basis: 100%; }
+      .search-row button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌿</div>
+        <h1>BlockHub</h1>
+      </div>
+      <p class="tagline">Games, movies, streams, and places to hang out—all in one portal.</p>
+      <form class="search-row" id="search-form" role="search">
+        <input id="search" type="search" placeholder="Search BlockHub… try “puzzle” or “movies”" aria-label="Search the BlockHub directory">
+        <button type="submit">Search here</button>
+        <button class="web-search" id="web-search" type="button">Search the web ↗</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" aria-label="Browse categories">
+      <button class="tab" data-category="All" aria-pressed="true">✨ All</button>
+      <button class="tab" data-category="Games" aria-pressed="false">🎮 Games</button>
+      <button class="tab" data-category="Movies" aria-pressed="false">🍿 Movies</button>
+      <button class="tab" data-category="Streaming" aria-pressed="false">📺 Streaming</button>
+      <button class="tab" data-category="Social" aria-pressed="false">💬 Social</button>
+    </nav>
+    <div class="section-heading">
+      <h2 id="heading">Explore BlockHub</h2>
+      <span id="result-count" aria-live="polite"></span>
+    </div>
+    <section class="grid" id="results" aria-label="Directory results"></section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>BlockHub is an independent directory. External sites have their own content, rules, and age requirements.</p>
+      <p>Blocky visuals are original CSS styling; no game or movie content is hosted here.</p>
+    </div>
+  </footer>
+
+  <script>
+    const items = [
+      { title: "CrazyGames", category: "Games", icon: "🎮", description: "A big collection of free browser games.", url: "https://www.crazygames.com/", tags: "arcade action puzzle browser" },
+      { title: "Poki", category: "Games", icon: "🕹️", description: "Quick-to-play games across lots of genres.", url: "https://poki.com/", tags: "arcade casual puzzle browser" },
+      { title: "itch.io Games", category: "Games", icon: "🎲", description: "Discover indie games from independent creators.", url: "https://itch.io/games", tags: "indie creative adventure" },
+      { title: "Newgrounds", category: "Games", icon: "🟠", description: "Games and creations from an online community.", url: "https://www.newgrounds.com/games", tags: "arcade community indie" },
+      { title: "2048", category: "Games", icon: "🔢", description: "Combine matching tiles in this classic number puzzle.", url: "https://play2048.co/", tags: "puzzle numbers casual" },
+      { title: "Chess.com", category: "Games", icon: "♟️", description: "Play chess online or practice puzzles.", url: "https://www.chess.com/play", tags: "board strategy puzzle" },
+      { title: "Skribbl.io", category: "Games", icon: "✏️", description: "Draw, guess, and play word rounds with friends.", url: "https://skribbl.io/", tags: "party drawing friends words" },
+      { title: "JustWatch", category: "Movies", icon: "🔎", description: "Find where movies and shows are available to watch.", url: "https://www.justwatch.com/", tags: "find discover film cinema" },
+      { title: "IMDb", category: "Movies", icon: "🎬", description: "Look up movie details, cast, ratings, and trailers.", url: "https://www.imdb.com/", tags: "film cast reviews trailers" },
+      { title: "Letterboxd", category: "Movies", icon: "🍿", description: "Keep a watchlist and share movie reviews.", url: "https://letterboxd.com/", tags: "film reviews watchlist" },
+      { title: "YouTube Movies", category: "Movies", icon: "📽️", description: "Browse the movie selection on YouTube.", url: "https://www.youtube.com/movies", tags: "film rent buy video" },
+      { title: "Netflix", category: "Streaming", icon: "📺", description: "Explore movies and series on Netflix.", url: "https://www.netflix.com/", tags: "shows series film" },
+      { title: "Prime Video", category: "Streaming", icon: "🎞️", description: "Visit Amazon's movie and TV streaming service.", url: "https://www.primevideo.com/", tags: "shows series film" },
+      { title: "Disney+", category: "Streaming", icon: "✨", description: "Explore movies and series on Disney+.", url: "https://www.disneyplus.com/", tags: "shows series film family" },
+      { title: "Hulu", category: "Streaming", icon: "📡", description: "Visit Hulu to browse TV shows and movies.", url: "https://www.hulu.com/", tags: "shows series film" },
+      { title: "Max", category: "Streaming", icon: "🎥", description: "Browse series and movies on Max.", url: "https://www.max.com/", tags: "shows series film" },
+      { title: "Crunchyroll", category: "Streaming", icon: "🌟", description: "Explore anime and related entertainment.", url: "https://www.crunchyroll.com/", tags: "anime animation shows" },
+      { title: "Discord", category: "Social", icon: "💬", description: "Chat and build communities with friends.", url: "https://discord.com/", tags: "chat voice community friends" },
+      { title: "Reddit", category: "Social", icon: "👽", description: "Find communities and conversations on almost any topic.", url: "https://www.reddit.com/", tags: "communities discussions forum" },
+      { title: "Instagram", category: "Social", icon: "📸", description: "Share photos and videos with your community.", url: "https://www.instagram.com/", tags: "photos videos social" },
+      { title: "TikTok", category: "Social", icon: "🎵", description: "Watch and share short-form videos.", url: "https://www.tiktok.com/", tags: "short videos music social" },
+      { title: "Bluesky", category: "Social", icon: "🦋", description: "Join conversations and share posts on Bluesky.", url: "https://bsky.app/", tags: "posts social conversations" }
+    ];
+
+    const grid = document.querySelector("#results");
+    const searchInput = document.querySelector("#search");
+    const heading = document.querySelector("#heading");
+    const count = document.querySelector("#result-count");
+    const tabs = [...document.querySelectorAll(".tab")];
+    let activeCategory = "All";
+
+    function searchTheWeb() {
+      const query = searchInput.value.trim() || "fun games movies streaming";
+      const destination = "https://duckduckgo.com/?q=" + encodeURIComponent(query);
+      window.open(destination, "_blank", "noopener,noreferrer");
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const shown = items.filter(item => {
+        const matchesCategory = activeCategory === "All" || item.category === activeCategory;
+        const searchable = `${item.title} ${item.category} ${item.description} ${item.tags}`.toLowerCase();
+        return matchesCategory && (!query || searchable.includes(query));
+      });
+
+      heading.textContent = query ? `Results for “${searchInput.value.trim()}”` : activeCategory === "All" ? "Explore BlockHub" : activeCategory;
+      count.textContent = `${shown.length} ${shown.length === 1 ? "result" : "results"}`;
+      grid.replaceChildren();
+
+      if (!shown.length) {
+        const message = document.createElement("div");
+        message.className = "empty";
+        message.textContent = "No matches in the directory. Try another search or use “Search the web.”";
+        grid.append(message);
+        return;
+      }
+
+      for (const item of shown) {
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = item.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.setAttribute("aria-label", `${item.title} — opens in a new tab`);
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+        const icon = document.createElement("span");
+        icon.className = "emoji";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = item.icon;
+        const titleWrap = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        const category = document.createElement("div");
+        category.className = "category";
+        category.textContent = item.category;
+        titleWrap.append(title, category);
+        top.append(icon, titleWrap);
+        const description = document.createElement("p");
+        description.textContent = item.description;
+        card.append(top, description);
+        grid.append(card);
+      }
+    }
+
+    document.querySelector("#search-form").addEventListener("submit", event => {
+      event.preventDefault();
+      render();
+    });
+    document.querySelector("#web-search").addEventListener("click", searchTheWeb);
+    searchInput.addEventListener("input", render);
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeCategory = tab.dataset.category;
+        tabs.forEach(button => button.setAttribute("aria-pressed", String(button === tab)));
+        render();
+      });
+    });
+    render();
+  </script>
+</body>
+</html>
